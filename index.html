@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Circuito Mixto</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        .hero {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            overflow: hidden;
+        }
+        .hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .hero-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hero-text {
+            color: white;
+            text-align: center;
+        }
+        .container {
+            background-color: white;
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: bold;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 15px 0;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        h3 {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/1d630121-5595-465e-9595-b095aa9f4595.png" alt="Portada de cálculo de circuitos">
+        <div class="hero-overlay">
+            <div class="hero-text">
+                <h1>Calculadora de Circuito Mixto</h1>
+                <p>Con R1 en serie y R2, R3, R4 en paralelo</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Imagen aleatoria -->
+    <div style="text-align:center; margin: 20px 0;">
+        <img src="circuito.png" alt="Imagen aleatoria" style="max-width:100%; border-radius:10px;">
+    </div>
+
+    <div class="container">
+        <h2>Ingrese los valores</h2>
+        <label>Voltaje (V):</label>
+        <input type="number" id="voltaje" step="any" placeholder="0.00">
+
+        <label>R1 (Ω):</label>
+        <input type="number" id="r1" step="any" placeholder="0.00">
+
+        <label>R2 (Ω):</label>
+        <input type="number" id="r2" step="any" placeholder="0.00">
+
+        <label>R3 (Ω):</label>
+        <input type="number" id="r3" step="any" placeholder="0.00">
+
+        <label>R4 (Ω):</label>
+        <input type="number" id="r4" step="any" placeholder="0.00">
+
+        <button id="calcular">Calcular</button>
+
+        <div id="resultados" style="display:none; margin-top:20px;">
+            <h2>Resultados</h2>
+            <p>Resistencia total: <span id="resTotal"></span> Ω</p>
+            <p>Corriente total: <span id="iTotal"></span> A</p>
+            <p>Potencia total: <span id="pTotal"></span> W</p>
+            <hr>
+            <h3>R1</h3>
+            <p>Voltaje: <span id="vR1"></span> V</p>
+            <p>Corriente: <span id="iR1"></span> A</p>
+            <p>Potencia: <span id="pR1"></span> W</p>
+            <h3>R2</h3>
+            <p>Voltaje: <span id="vR2"></span> V</p>
+            <p>Corriente: <span id="iR2"></span> A</p>
+            <p>Potencia: <span id="pR2"></span> W</p>
+            <h3>R3</h3>
+            <p>Voltaje: <span id="vR3"></span> V</p>
+            <p>Corriente: <span id="iR3"></span> A</p>
+            <p>Potencia: <span id="pR3"></span> W</p>
+            <h3>R4</h3>
+            <p>Voltaje: <span id="vR4"></span> V</p>
+            <p>Corriente: <span id="iR4"></span> A</p>
+            <p>Potencia: <span id="pR4"></span> W</p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calcular').addEventListener('click', function () {
+            const V = parseFloat(document.getElementById('voltaje').value) || 0;
+            const R1 = parseFloat(document.getElementById('r1').value) || 0;
+            const R2 = parseFloat(document.getElementById('r2').value) || 0;
+            const R3 = parseFloat(document.getElementById('r3').value) || 0;
+            const R4 = parseFloat(document.getElementById('r4').value) || 0;
+
+            const invParalelo = (1/R2) + (1/R3) + (1/R4);
+            const Rpar = invParalelo > 0 ? 1 / invParalelo : 0;
+
+            const Rtotal = R1 + Rpar;
+            const I_total = Rtotal > 0 ? V / Rtotal : 0;
+
+            const V_R1 = I_total * R1;
+            const V_par = V - V_R1;
+
+            const I_R1 = I_total;
+            const I_R2 = R2 > 0 ? V_par / R2 : 0;
+            const I_R3 = R3 > 0 ? V_par / R3 : 0;
+            const I_R4 = R4 > 0 ? V_par / R4 : 0;
+
+            const P_total = V * I_total;
+            const P_R1 = V_R1 * I_R1;
+            const P_R2 = V_par * I_R2;
+            const P_R3 = V_par * I_R3;
+            const P_R4 = V_par * I_R4;
+
+            document.getElementById('resTotal').textContent = Rtotal.toFixed(2);
+            document.getElementById('iTotal').textContent = I_total.toFixed(2);
+            document.getElementById('pTotal').textContent = P_total.toFixed(2);
+
+            document.getElementById('vR1').textContent = V_R1.toFixed(2);
+            document.getElementById('iR1').textContent = I_R1.toFixed(2);
+            document.getElementById('pR1').textContent = P_R1.toFixed(2);
+
+            document.getElementById('vR2').textContent = V_par.toFixed(2);
+            document.getElementById('iR2').textContent = I_R2.toFixed(2);
+            document.getElementById('pR2').textContent = P_R2.toFixed(2);
+
+            document.getElementById('vR3').textContent = V_par.toFixed(2);
+            document.getElementById('iR3').textContent = I_R3.toFixed(2);
+            document.getElementById('pR3').textContent = P_R3.toFixed(2);
+
+            document.getElementById('vR4').textContent = V_par.toFixed(2);
+            document.getElementById('iR4').textContent = I_R4.toFixed(2);
+            document.getElementById('pR4').textContent = P_R4.toFixed(2);
+
+            document.getElementById('resultados').style.display = 'block';
+        });
+    </script>
+</body>
+</html>
